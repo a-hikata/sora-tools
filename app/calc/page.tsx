@@ -82,7 +82,6 @@ function ElevationMarginChart({
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
 
-  const xs = points.map((p) => p.elevationDeg);
   const ys = points.map((p) => p.marginDb);
   const xMin = 0;
   const xMax = 90;

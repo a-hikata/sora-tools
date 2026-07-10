@@ -141,6 +141,93 @@ describe("リンクバジェット総合: プリセット別のマージンが�
   });
 });
 
+describe("独立手法によるクロス検証（対数式のみに依存しない物理検算）", () => {
+  // ここでは実装が使っている「dBの式」を疑い、波長ベースの線形物理量
+  // (Pr/Pt = Gt*Gr*(λ/4πd)^2 、C/N0=Pr/(k*Tsys)) から独立に再計算し、
+  // dB実装の出力と一致するかを確認する。片方にバグがあっても
+  // もう片方が別の値を出すため、実装ミスの検出力が高い。
+  const C = 299792458; // m/s
+  const K_LINEAR = 1.380649e-23; // J/K
+
+  // 注記（検証で判明した既知差分）: 実装は業界標準の定数 32.44dB を使う
+  // FSPL[dB]=20log10(d_km)+20log10(f_MHz)+32.44 という慣用式（AMSAT-IARU/
+  // 多くの教科書が採用）を採用している。この 32.44 は光速を c≈3×10^8 m/s
+  // に丸めた近似値であり、正確な c=299792458 m/s から導く定数(≒32.4497)
+  // とは最大で約0.01dB弱ずれる。リンクバジェットの実務精度(0.1dB単位)では
+  // 無視できる差だが、「なぜ一致しないか」を明示するため許容誤差を0.05dBに
+  // 設定し、単純な実装ミス（式の型が違う等）だけを確実に検出できるようにする。
+  it.each([
+    { distanceKm: 500, frequencyMhz: 437 },
+    { distanceKm: 1200, frequencyMhz: 2200 },
+    { distanceKm: 2500, frequencyMhz: 8200 },
+  ])("FSPL: 線形式 (4πd/λ)^2 との一致 [d=$distanceKm km, f=$frequencyMhz MHz]", ({ distanceKm, frequencyMhz }) => {
+    const dMeters = distanceKm * 1000;
+    const freqHz = frequencyMhz * 1e6;
+    const lambda = C / freqHz;
+    const fsplLinear = Math.pow((4 * Math.PI * dMeters) / lambda, 2);
+    const fsplDbIndependent = 10 * Math.log10(fsplLinear);
+
+    expect(Math.abs(freeSpaceLossDb(distanceKm, frequencyMhz) - fsplDbIndependent)).toBeLessThan(0.05);
+  });
+
+  it("C/N0: 線形式 Pr/(k*Tsys) との一致", () => {
+    const preset = SATELLITE_PRESETS["1U"];
+    const inputs = {
+      band: preset.band,
+      orbitAltitudeKm: 500,
+      elevationDeg: 40,
+      txPowerW: preset.txPowerW,
+      txAntennaGainDbi: preset.txAntennaGainDbi,
+      txLineLossDb: preset.txLineLossDb,
+      otherLossesDb: 1.0,
+      rxAntennaGainDbi: preset.rxAntennaGainDbi,
+      systemNoiseTempK: preset.systemNoiseTempK,
+      dataRateBps: preset.dataRateBps,
+      modulation: preset.modulation,
+    };
+    const result = calculateLinkBudget(inputs);
+
+    // dBW → W (線形) に変換して独立に C/N0 を計算
+    const prWatts = Math.pow(10, result.receivedPowerDbw / 10);
+    const cn0Linear = prWatts / (K_LINEAR * inputs.systemNoiseTempK);
+    const cn0DbIndependent = 10 * Math.log10(cn0Linear);
+
+    expect(Math.abs(result.cn0DbHz - cn0DbIndependent)).toBeLessThan(0.05);
+  });
+
+  it("EIRPからPrまでの経路を全て線形量で再計算しても一致する（総合クロス検証）", () => {
+    const inputs = {
+      band: "S" as const,
+      orbitAltitudeKm: 600,
+      elevationDeg: 25,
+      txPowerW: 2,
+      txAntennaGainDbi: 5,
+      txLineLossDb: 0.7,
+      otherLossesDb: 1.5,
+      rxAntennaGainDbi: 20,
+      systemNoiseTempK: 400,
+      dataRateBps: 50000,
+      modulation: "BPSK_CONV_1_2" as const,
+    };
+    const result = calculateLinkBudget(inputs);
+
+    const dMeters = result.slantRangeKm * 1000;
+    const lambda = C / (result.frequencyMhz * 1e6);
+
+    const ptLinear = inputs.txPowerW;
+    const gtLinear = Math.pow(10, inputs.txAntennaGainDbi / 10);
+    const llineLinear = Math.pow(10, inputs.txLineLossDb / 10);
+    const lotherLinear = Math.pow(10, inputs.otherLossesDb / 10);
+    const grLinear = Math.pow(10, inputs.rxAntennaGainDbi / 10);
+    const fsplLinear = Math.pow((4 * Math.PI * dMeters) / lambda, 2);
+
+    const prLinear = (ptLinear * gtLinear * grLinear) / (llineLinear * fsplLinear * lotherLinear);
+    const prDbIndependent = 10 * Math.log10(prLinear);
+
+    expect(Math.abs(result.receivedPowerDbw - prDbIndependent)).toBeLessThan(0.05);
+  });
+});
+
 describe("周波数プリセット", () => {
   it("UHF/S/Xバンドが仕様通りの値を持つ", () => {
     expect(FREQUENCY_PRESETS_MHZ.UHF).toBe(437);

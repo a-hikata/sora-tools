@@ -159,6 +159,12 @@ export function wattsToDbw(watts: number): number {
 /**
  * 自由空間損失 (dB) — Friis伝達式より
  *   FSPL[dB] = 20*log10(d_km) + 20*log10(f_MHz) + 32.44
+ *
+ * 定数32.44は光速 c≈3×10^8 m/s の丸め値から導かれる業界慣用定数
+ * （AMSAT-IARUリンクモデル・多くの教科書が採用）。正確なc=299792458 m/sで
+ * 導出した場合との差は最大約0.01dB弱で、リンクバジェットの実務精度
+ * （0.1dB単位）では無視できる。検証: lib/linkbudget.test.ts の
+ * 「独立手法によるクロス検証」参照。
  */
 export function freeSpaceLossDb(distanceKm: number, frequencyMhz: number): number {
   if (distanceKm <= 0 || frequencyMhz <= 0) {
