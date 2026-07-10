@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+/*
+  OrbitCalc デザイントークン
+  コンセプト: 「地上局コンソールに置かれた計測器」
+  無線技師が実際に信号を追う道具として、CRT/テレメトリ計器の
+  発光感（アンバー＝マージン、シアン＝軌道幾何）を基調にする。
+*/
+:root {
+  --bg-void: #0a0e17;
+  --bg-panel: #10192b;
+  --bg-panel-raised: #16223a;
+  --hairline: #24314c;
+  --text-primary: #e8ecf5;
+  --text-muted: #7c88a3;
+  --amber: #ffb400;
+  --amber-dim: #7a5a1a;
+  --cyan: #5fd8d0;
+  --danger: #ff6b6b;
+}
+
+@theme inline {
+  --color-background: var(--bg-void);
+  --color-foreground: var(--text-primary);
+}
+
+body {
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", system-ui, sans-serif;
+  background-image:
+    radial-gradient(circle at 15% -10%, rgba(95, 216, 208, 0.08), transparent 45%),
+    radial-gradient(circle at 85% 0%, rgba(255, 180, 0, 0.06), transparent 40%);
+}
+
+.font-data {
+  font-family: ui-monospace, "SF Mono", "Cica", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  letter-spacing: -0.01em;
+}
