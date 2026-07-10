@@ -205,6 +205,17 @@ export async function fetchTrueColorPng(
  * CDSEでは400エラーになるため使わない。
  * 参考: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Catalog.html
  */
+/**
+ * STACカタログ検索でシーン一覧を取得する（雲量順に並べて、実在シーンの
+ * 撮影日を確認する用途）。
+ *
+ * 雲量フィルタは Sentinel Hub Catalog API の filter パラメータ（CQL2-textの
+ * 文字列）で渡す。当初はCQL2-JSON形式のオブジェクトを試したが、この
+ * エンドポイントでは "Cannot parse parameter `filter`" で400エラーになった。
+ * 公式サンプル（Catalog API examples）が filter を文字列で渡す例のみを
+ * 示しているため、それに合わせている。
+ * 参考: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Catalog/Examples.html
+ */
 export function buildCatalogSearchRequest(params: {
   bbox: BBox;
   dateFrom: string;
@@ -218,11 +229,7 @@ export function buildCatalogSearchRequest(params: {
     datetime: `${dateFrom}T00:00:00Z/${dateTo}T23:59:59Z`,
     collections: ["sentinel-2-l2a"],
     limit,
-    filter: {
-      op: "lt",
-      args: [{ property: "eo:cloud_cover" }, maxCloudCoverage],
-    },
-    "filter-lang": "cql2-json",
+    filter: `eo:cloud_cover < ${maxCloudCoverage}`,
   };
 }
 

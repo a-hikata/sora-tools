@@ -50,8 +50,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: err.message, kind: "config" }, { status: 500 });
     }
     if (err instanceof CdseApiError) {
+      const detail = err.body ? ` 詳細: ${err.body.slice(0, 400)}` : "";
       return NextResponse.json(
-        { error: err.message, kind: "cdse_api", status: err.status },
+        { error: `${err.message}${detail}`, kind: "cdse_api", status: err.status },
         { status: 502 }
       );
     }
