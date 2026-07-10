@@ -25,10 +25,16 @@ export default function PortalHome() {
           </p>
         </Link>
 
-        <div className="rounded-xl border border-dashed border-[var(--hairline)] p-5 opacity-50">
-          <div className="font-data text-[11px] text-[var(--text-muted)]">02 / DIFF</div>
-          <div className="mt-1 font-display text-lg font-semibold">TerraLens（準備中）</div>
-        </div>
+        <Link
+          href="/diff"
+          className="block rounded-xl border border-[var(--hairline)] bg-[var(--bg-panel)] p-5 transition hover:border-[var(--cyan)]"
+        >
+          <div className="font-data text-[11px] text-[var(--amber)]">02 / DIFF</div>
+          <div className="mt-1 font-display text-lg font-semibold">TerraLens — 衛星ビフォーアフター</div>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            この場所、どう変わった？を30秒で。（W1段階：固定AOIで開発中）
+          </p>
+        </Link>
 
         <div className="rounded-xl border border-dashed border-[var(--hairline)] p-5 opacity-50">
           <div className="font-data text-[11px] text-[var(--text-muted)]">03 / NAVI</div>
