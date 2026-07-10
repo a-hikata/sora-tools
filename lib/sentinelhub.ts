@@ -196,6 +196,15 @@ export async function fetchTrueColorPng(
  * STACカタログ検索でシーン一覧を取得する（雲量順に並べて、実在シーンの
  * 撮影日を確認する用途）。W1段階では未使用、W2の「最寄りシーン自動選択」で使う。
  */
+/**
+ * STACカタログ検索でシーン一覧を取得する（雲量順に並べて、実在シーンの
+ * 撮影日を確認する用途）。
+ *
+ * 雲量フィルタはCDSE Catalog APIのFilter Extension（CQL2 JSON）形式を使う。
+ * 旧来のSTAC Query Extension形式（{query: {"eo:cloud_cover": {lt: N}}}）は
+ * CDSEでは400エラーになるため使わない。
+ * 参考: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Catalog.html
+ */
 export function buildCatalogSearchRequest(params: {
   bbox: BBox;
   dateFrom: string;
@@ -209,9 +218,11 @@ export function buildCatalogSearchRequest(params: {
     datetime: `${dateFrom}T00:00:00Z/${dateTo}T23:59:59Z`,
     collections: ["sentinel-2-l2a"],
     limit,
-    query: {
-      "eo:cloud_cover": { lt: maxCloudCoverage },
+    filter: {
+      op: "lt",
+      args: [{ property: "eo:cloud_cover" }, maxCloudCoverage],
     },
+    "filter-lang": "cql2-json",
   };
 }
 

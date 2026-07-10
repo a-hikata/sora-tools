@@ -119,6 +119,20 @@ describe("buildCatalogSearchRequest（純関数）", () => {
     expect(req.datetime).toBe("2026-08-01T00:00:00Z/2026-08-15T23:59:59Z");
     expect(req.collections).toEqual(["sentinel-2-l2a"]);
   });
+
+  it("雲量フィルタはCQL2 JSON形式（filter/filter-lang）で組み立てる", () => {
+    const req = buildCatalogSearchRequest({
+      bbox: sampleBbox,
+      dateFrom: "2026-08-01",
+      dateTo: "2026-08-15",
+      maxCloudCoverage: 15,
+    });
+    expect(req["filter-lang"]).toBe("cql2-json");
+    expect(req.filter).toEqual({
+      op: "lt",
+      args: [{ property: "eo:cloud_cover" }, 15],
+    });
+  });
 });
 
 describe("getCdseAccessToken（fetchをモックした認証フロー検証）", () => {
