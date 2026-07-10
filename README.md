@@ -51,19 +51,38 @@ CDSE_CLIENT_SECRET=（コピーしたClient secret）
 
 無料枠は月10,000リクエスト＋10,000PU、分間300（2026-07-10確認。変動歴があるため、本番運用前に公式Quotasページで再確認すること）。
 
-## TerraLens 現状（W1段階）
+## AI変化説明のAPIキー取得
 
-- `app/diff/page.tsx`：固定AOI（北海道スペースポート）で2時点のトゥルーカラー画像を並べて表示
-- `lib/geo.ts`：bbox計算・日付ウィンドウ計算（純関数・テスト済み）
-- `lib/sentinelhub.ts`：CDSE OAuth認証＋Process API/Catalog APIリクエスト構築（純粋な構築部分はテスト済み、実際のCDSE呼び出しは要認証情報）
-- `app/api/diff/route.ts`：サーバー側で認証情報を扱うAPIルート（クライアントに秘密情報を渡さない設計）
+TerraLensの「AIによる変化の説明」機能は、デフォルトで **Google Gemini API（無料枠）** を使います。
+
+1. https://aistudio.google.com/apikey でGoogleアカウントにログインし、無料キーを発行（クレジットカード登録不要）
+2. `.env.local` に追記：
+
+```
+GEMINI_API_KEY=（発行したキー）
+```
+
+3. Vercelにも同様に環境変数を追加し、再デプロイする
+
+無料枠の目安（2026-07時点、要最新確認）：1日1,500リクエストまで無料。TerraLensの想定利用規模（月100〜1,000回程度）なら十分収まる。ただし無料枠は入力データがGoogleのモデル改善に使われる場合がある（規約要確認）。
+
+Claude版（`lib/claude.ts`）も同じインターフェースで実装済み。有料でも品質を優先したい場合は `app/api/explain/route.ts` のimport元を `@/lib/claude` に切り替えるだけでよい（その場合は `ANTHROPIC_API_KEY` が別途必要）。
+
+## TerraLens 現状（W2完了）
+
+- `app/diff/page.tsx`：地図UI・雲量フィルタ付き最寄りシーン自動選択・AI変化説明・共有URL、すべて実装済み
+- `lib/geo.ts` / `lib/sentinelhub.ts` / `lib/scenesearch.ts` / `lib/gemini.ts`（デフォルト）/ `lib/claude.ts`（代替）：純関数部分はテスト済み
+- `app/api/diff/route.ts` / `app/api/scene/route.ts` / `app/api/explain/route.ts`：サーバー側で認証情報を扱うAPIルート
+- `components/AoiMap.tsx`：MapLibre + OSMタイルの地点選択マップ
+
+既知の注意点：
+- カタログ検索のfilterパラメータはCQL2テキスト文字列形式（例: `"eo:cloud_cover < 20"`）。JSON形式のオブジェクトでは400エラーになる（実機検証済み）
+- 共有URLは `?lat=&lon=&before=&after=&loc=` の形式。ページを開くと自動で衛星画像取得が始まる
 
 未実装（次のステップ）：
-- 地図UI（MapLibre）での任意地点指定
-- 雲量フィルタ付き最寄りシーン自動選択（`searchCatalog`は実装済み・page.tsxからは未接続）
-- Claude visionによる変化の言語化
-- 共有URL＋動的OGP
-- レート制限・日次コスト上限
+- 動的OGP画像生成（共有時のプレビューカード）
+- レート制限・日次コスト上限（CDSE/Claude両方の費用防衛）
+- ウォッチ登録フォーム（機能3.5）
 
 ## OrbitCalc 現状（公開済み）
 
