@@ -3,17 +3,18 @@
  * Google Gemini API連携 — 2枚の衛星画像から変化を日本語で言語化する（機能2の無料版）
  *
  * 認証: 環境変数 GEMINI_API_KEY が必要（Google AI Studio で無料発行）
- * モデル: gemini-2.5-flash-lite（無料枠対象・マルチモーダル対応。
- *   Geminiはモデルの入れ替わりが早く、gemini-2.5-flashは2026年7月時点で
- *   新規ユーザー向けには廃止済み。使えなくなったら
- *   https://ai.google.dev/gemini-api/docs/models で無料枠モデルを再確認すること）
+ * モデル: gemini-3.1-flash-lite（Google公式モデル一覧でStable・コスト重視枠。
+ *   Geminiはモデルの入れ替わりが非常に早く、gemini-2.5-flash / gemini-2.5-flash-lite
+ *   はいずれも2026年7月時点で新規ユーザー向けには404エラーとなることを実機確認済み
+ *   （一般提供は継続中だが新規APIキーでは使えない模様）。使えなくなったら
+ *   https://ai.google.dev/gemini-api/docs/models のStable欄で最新モデルIDを確認すること）
  *
  * 無料枠の注意点: 無料枠で送信したデータはGoogleのモデル改善に使われる場合がある
  * （Google AI利用規約）。個人情報ではなく衛星画像のみを送るため実害は小さいと
  * 判断しているが、利用前に最新の規約を確認すること。
  */
 
-const GEMINI_MODEL = "gemini-2.5-flash-lite";
+const GEMINI_MODEL = "gemini-3.1-flash-lite";
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
 export class GeminiConfigError extends Error {}
