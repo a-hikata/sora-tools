@@ -530,7 +530,7 @@ export default function OrbitCalcPage() {
                 本ツールは教育・初期検討用です。実ミッションのリンク設計には専門家によるレビューを受けてください。
                 式の誤りに気づいた方は、
                 <a
-                  href="https://github.com/"
+                  href="https://github.com/a-hikata/sora-tools/issues"
                   target="_blank"
                   rel="noreferrer"
                   className="text-[var(--cyan)] underline underline-offset-2"
